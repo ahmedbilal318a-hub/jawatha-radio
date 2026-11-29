@@ -87,6 +87,12 @@ function folder_() {
   return folder;
 }
 
+/** شغّلها مرة واحدة من المحرر (Run) لمنح أذونات الشيت والدرايف كلها، ثم اقرأ الناتج في Execution log */
+function authorize() {
+  Logger.log('ملف الشيت: ' + book_().getUrl());
+  Logger.log('مجلد المرفقات: ' + folder_().getUrl());
+}
+
 function json_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
