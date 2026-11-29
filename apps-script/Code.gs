@@ -52,8 +52,6 @@ function keyOf_(map, label) {
 
 function book_() {
   if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);
-  var active = SpreadsheetApp.getActiveSpreadsheet();
-  if (active) return active;
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('book');
   if (id) {
