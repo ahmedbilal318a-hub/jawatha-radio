@@ -4,7 +4,7 @@
  *
  * طريقة التحديث:
  *   1) افتح مشروع Apps Script السابق (أو script.new) واستبدل كل ما فيه بهذا الملف.
- *   2) عدّل USERS في الأسفل: اسم المستخدم وكلمة المرور لكل معلم يدخل اللوحة.
+ *   2) حسابات المعلمين في USERS بالأسفل محفوظة كبصمة، فلا يلزم تعديل شيء قبل النشر.
  *   3) Deploy > Manage deployments > ✏️ Edit > Version: New version > Deploy
  *      (بهذه الطريقة يبقى الرابط /exec نفسه ولا تحتاج تعديل الموقع).
  *      سيطلب جوجل إذنًا جديدًا لـ Google Drive لحفظ المرفقات — وافق عليه.
@@ -13,9 +13,12 @@
  * المشاركات تُحفظ في ورقة جديدة باسم «الجدار الإلكتروني»، وورقة تقييمات الإذاعة القديمة لا تُمس.
  */
 
-/* حسابات لوحة المعلمين: 'اسم المستخدم': 'كلمة المرور' — تبقى داخل Apps Script فقط ولا تُرفع إلى GitHub */
+/* حسابات لوحة المعلمين: 'اسم المستخدم': 'sha256:بصمة كلمة المرور'
+   البصمة = SHA-256 للنص  jawatha-wall|اسم المستخدم|كلمة المرور  — فكلمة المرور نفسها لا تُكتب هنا.
+   لإضافة حساب: شغّل الدالة makeHash بعد تعديل الاسم وكلمة المرور داخلها، وانسخ الناتج من السجل.
+   (يُقبل أيضًا كتابة كلمة المرور صريحة بدل البصمة، لكن لا ترفعها حينها إلى GitHub.) */
 var USERS = {
-  'jawatha': 'ضع-كلمة-المرور-هنا'
+  'jawatha': 'sha256:2f187ff80a0c903017466059b9f076825eafffd8adbb615eab2fc3cfdd1ad1ac'
 };
 
 /* false = الزوار يرون النِّسب فقط (الفئة والتقييم)، والأسماء والآراء والمرفقات للمعلمين فقط.
@@ -83,10 +86,24 @@ function cell_(s) {
   return /^[=+\-@0-9]/.test(s) ? "'" + s : s;
 }
 
+function hash_(user, pass) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,
+    'jawatha-wall|' + user + '|' + pass, Utilities.Charset.UTF_8);
+  return bytes.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+
+/** لإنشاء بصمة حساب جديد: عدّل القيمتين ثم Run واقرأ الناتج في Execution log */
+function makeHash() {
+  Logger.log('sha256:' + hash_('اسم-المستخدم', 'كلمة-المرور'));
+}
+
 function auth_(d) {
   var u = String(d.user || '').trim();
-  if (!u || !Object.prototype.hasOwnProperty.call(USERS, u)) return false;
-  return USERS[u] !== PLACEHOLDER && USERS[u] === String(d.pass || '');
+  var pass = String(d.pass || '');
+  if (!u || !pass || !Object.prototype.hasOwnProperty.call(USERS, u)) return false;
+  var stored = String(USERS[u]);
+  if (stored.indexOf('sha256:') === 0) return stored.slice(7) === hash_(u, pass);
+  return stored !== PLACEHOLDER && stored === pass;
 }
 
 function findRow_(sh, id) {
