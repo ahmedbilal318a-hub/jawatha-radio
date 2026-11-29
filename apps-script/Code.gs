@@ -10,7 +10,7 @@
  *      سيطلب جوجل إذنًا جديدًا لـ Google Drive لحفظ المرفقات — وافق عليه.
  *   4) لو أنشأت نشرًا جديدًا بدل التعديل، ضع رابطه الجديد في المتغير API داخل index.html.
  *
- * المشاركات تُحفظ في ورقة جديدة باسم «الجدار الإلكتروني»، وورقة تقييمات الإذاعة القديمة لا تُمس.
+ * المشاركات تُحفظ في ملف شيت جديد ينشئه السكربت في درايف الحساب الناشر، ولا علاقة له بملف تقييم الإذاعة القديم.
  */
 
 /* حسابات لوحة المعلمين: 'اسم المستخدم': 'sha256:بصمة كلمة المرور'
@@ -28,8 +28,10 @@ var PUBLIC_OPINIONS = false;
 /* true = لا تظهر المشاركة على الجدار إلا بعد أن يعتمدها معلم من اللوحة */
 var REVIEW_FIRST = false;
 
-/* ملف جوجل شيت الذي تُحفظ فيه المشاركات (اتركه فارغًا إن كان السكربت مفتوحًا من داخل الشيت نفسه) */
-var SPREADSHEET_ID = '1TmQ_Ii5Sp5FkjWnxNJ4OAsDIzf7GoRzN2hEFwdpPxWA';
+/* ملف جوجل شيت الذي تُحفظ فيه المشاركات. اتركه فارغًا: السكربت ينشئ عند أول تشغيل ملفًا جديدًا
+   باسم BOOK_NAME في درايف الحساب الذي نشر التطبيق، ويستعمله بعدها دائمًا */
+var SPREADSHEET_ID = '';
+var BOOK_NAME = 'الجدار الإلكتروني — بالعربية نتفاهم';
 
 var SHEET_NAME = 'الجدار الإلكتروني';
 var FOLDER_NAME = 'مرفقات الجدار الإلكتروني';
@@ -48,11 +50,27 @@ function keyOf_(map, label) {
   return '';
 }
 
+function book_() {
+  if (SPREADSHEET_ID) return SpreadsheetApp.openById(SPREADSHEET_ID);
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('book');
+  if (id) {
+    try { return SpreadsheetApp.openById(id); } catch (gone) {}
+  }
+  var ss = SpreadsheetApp.create(BOOK_NAME);
+  props.setProperty('book', ss.getId());
+  return ss;
+}
+
 function sheet_() {
-  var ss = SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  var ss = book_();
   var sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
+    var blank = ss.getSheets().length === 1 && ss.getSheets()[0].getLastRow() === 0 ? ss.getSheets()[0] : null;
     sh = ss.insertSheet(SHEET_NAME);
+    if (blank) ss.deleteSheet(blank);
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
     sh.setRightToLeft(true);
