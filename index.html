@@ -272,12 +272,12 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
             <p class="hint wide" id="contactHint" data-for="parent staff"></p>
           </div>
 
-          <p class="group-t">رأيك <span class="count" id="count"></span></p>
-          <label class="f" for="fText"><span class="hint">اكتب رأيك بالعربية في الاحتفال باليوم العالمي للغة العربية.</span>
-            <textarea id="fText" maxlength="500" placeholder="اكتب رأيك هنا…"></textarea>
+          <p class="group-t">شاركنا بعبارة للاحتفال باليوم العالمي للغة العربية <span class="count" id="count"></span></p>
+          <label class="f" for="fText"><span class="hint">اكتب عبارتك بالعربية.</span>
+            <textarea id="fText" maxlength="500" placeholder="اكتب عبارتك هنا…"></textarea>
           </label>
 
-          <p class="group-t">إعدادات الجدار</p>
+          <p class="group-t">إعدادات المشاركة</p>
           <div class="f"><span id="lFont">الخط العربي</span>
             <div class="fonts" id="fonts" role="radiogroup" aria-labelledby="lFont"></div>
           </div>
@@ -304,39 +304,11 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
           <h3 id="doneT">شكرًا لك!</h3>
           <p class="hint" id="doneP"></p>
           <div class="actions">
-            <button type="button" class="btn" id="seeBtn">شاهد الجدار</button>
-            <button type="button" class="ghost" id="againBtn" style="border-color:var(--line)">رأي جديد</button>
+            <button type="button" class="ghost" id="againBtn" style="border-color:var(--line)">مشاركة جديدة</button>
           </div>
         </div>
       </div>
     </section>
-
-    <div class="sec-h"><h2>تفاعل الجدار</h2><span class="hint" id="liveNote"></span></div>
-    <div class="stats" aria-live="polite">
-      <div class="stat">
-        <h3>عدد المشاركات</h3>
-        <div class="bignum" id="sTotal">٠</div>
-        <h3 style="margin-top:10px">متوسط تقييم الاحتفال</h3>
-        <div class="bignum"><span id="sAvg">٠٫٠</span> <small>من ٥</small></div>
-        <div id="sStars"></div>
-      </div>
-      <div class="stat">
-        <h3>من شارك؟</h3>
-        <div class="bars" id="sRoles"></div>
-      </div>
-      <div class="stat">
-        <h3>كيف قيّموا الاحتفال؟</h3>
-        <div class="bars" id="sRates"></div>
-      </div>
-    </div>
-
-    <div id="wallSec" hidden>
-      <div class="sec-h" id="wallTop">
-        <h2>الجدار</h2>
-        <div class="chips" id="filters" role="group" aria-label="تصفية المشاركات"></div>
-      </div>
-      <div id="wallBox"></div>
-    </div>
   </div>
 
   <div id="viewDash" hidden></div>
@@ -512,6 +484,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
       '<span>'+stars(+p.rating||0)+' <span class="pill">'+ROLES[role].t+'</span></span></footer></article>';
   }
   function renderFilters(){
+    if(!$('filters'))return;
     var opts=[['all','الكل']].concat(Object.keys(ROLES).map(function(k){return [k,ROLES[k].many];}));
     $('filters').innerHTML=opts.map(function(o){
       var n=o[0]==='all'?posts.length:posts.filter(function(p){return p.role===o[0];}).length;
@@ -519,6 +492,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
     }).join('');
   }
   function renderWall(freshIds){
+    if(!$('wallBox'))return;
     renderFilters();
     var list=posts.filter(function(p){return filter==='all'||p.role===filter;})
       .slice().sort(function(a,b){return String(b.at).localeCompare(String(a.at));});
@@ -529,10 +503,6 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
     }
     $('wallBox').innerHTML='<div class="wall">'+list.map(function(p){return noteHtml(p,freshIds&&freshIds[p.id]);}).join('')+'</div>';
   }
-  $('filters').addEventListener('click',function(e){
-    var b=e.target.closest('.chipf');if(!b)return;
-    filter=b.getAttribute('data-f');renderWall();
-  });
 
   var shown={total:0,avg:0};
   function tween(el,from,to,fmt){
@@ -561,6 +531,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
     });
   }
   function renderStats(){
+    if(!$('sTotal'))return;
     var n=posts.length, sum=0, by={student:0,parent:0,staff:0}, rt=[0,0,0,0,0,0];
     posts.forEach(function(p){
       var r=Math.min(5,Math.max(1,Math.round(+p.rating||0)));
@@ -584,7 +555,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
     posts=list;firstLoad=false;
     if(changed){renderWall(fresh);renderStats();}
   }
-  function note(msg){$('liveNote').textContent=msg;}
+  function note(msg){if($('liveNote'))$('liveNote').textContent=msg;}
   function loadWall(){
     return fetchWall().then(function(j){
       if(j&&j.ok&&j.wall){
@@ -740,7 +711,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
       if(role==='staff'&&!email)return fail(fEmail,'اكتب البريد الإلكتروني.');
       if(role==='staff'&&!phone)return fail(fPhone,'اكتب رقم الجوال.');
     }
-    if(text.length<2)return fail(fText,'اكتب رأيك أولًا.');
+    if(text.length<2)return fail(fText,'اكتب عبارتك أولًا.');
     if(!rating)return fail($('rate').children[4],'اختر تقييمك للاحتفال بالنجوم.');
 
     var body={action:'post',id:newId(),role:role,name:name,text:text,font:font,color:color,rating:rating,
@@ -757,16 +728,11 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
       form.hidden=true;$('done').hidden=false;
       $('doneT').textContent='شكرًا لك يا '+name.split(' ')[0]+'!';
       $('doneP').textContent=!SHOW_WALL?'وصل رأيك وتقييمك إلى معلمي المدرسة.':live?'نُشرت مشاركتك على الجدار.':'وصلت مشاركتك، وستظهر على الجدار بعد اعتمادها من المعلم.';
-      $('seeBtn').hidden=!live||!SHOW_WALL;
       fText.value='';file=null;fFile.value='';showFile();rating=0;paintRate();paintText();
       $('done').scrollIntoView({behavior:'smooth',block:'center'});
     },function(err){
       say(ERRORS[err&&err.message]||'تعذّر الإرسال الآن — تأكد من الإنترنت ثم اضغط «أرسل رأيك» مرة أخرى.',true);
     }).then(function(){busy=false;sendBtn.disabled=false;sendBtn.textContent='أرسل رأيك';});
-  });
-  $('seeBtn').addEventListener('click',function(){
-    var el=document.querySelector('.note.fresh')||$('wallTop');
-    el.scrollIntoView({behavior:'smooth',block:'center'});
   });
   $('againBtn').addEventListener('click',function(){
     form.hidden=false;$('done').hidden=true;say('');fText.focus();
@@ -938,7 +904,6 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
   }
 
   /* ---------- البداية ---------- */
-  $('wallSec').hidden=!SHOW_WALL;
   if(demo){mode='local';seedDemo();}
   paintText();
   loadWall().then(function(){
