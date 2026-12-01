@@ -195,6 +195,12 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.65}
 .drow .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:10px}
 .tag{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.74rem;font-weight:700;background:#e6f0fb;color:var(--muted)}
 .tag.hid{background:#ffe6e2;color:#b71c14}.tag.wait{background:#fff6cf;color:#8a6200}
+.promo{margin-top:16px;padding:14px;border-radius:16px;background:#f3f8fe;border:1.5px solid var(--line)}
+.promo h3{font-size:1.1rem}
+.promo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}
+.promo-grid figure{margin:0;background:#fff;border-radius:14px;padding:8px;border:1px solid var(--line);text-align:center}
+.promo-grid img{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:#e6f0fb}
+.promo-grid figcaption{font-size:.85rem;font-weight:700;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 
 footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:12px;align-items:center}
 .login{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:flex-end;max-width:520px;text-align:right;
@@ -224,7 +230,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
 <main class="inner">
   <div class="tabs" id="tabs" role="tablist" aria-label="أقسام الموقع" hidden>
     <button class="tab" id="tabWall" role="tab" aria-selected="true" type="button">الصفحة الرئيسية</button>
-    <button class="tab" id="tabDash" role="tab" aria-selected="false" type="button">لوحة المعلمين <span id="tabCount"></span></button>
+    <button class="tab" id="tabDash" role="tab" aria-selected="false" type="button">لوحة المشرف <span id="tabCount"></span></button>
   </div>
 
   <div id="viewWall">
@@ -272,7 +278,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
             <p class="hint wide" id="contactHint" data-for="parent staff"></p>
           </div>
 
-          <p class="group-t">شاركنا بعبارة للاحتفال باليوم العالمي للغة العربية <span class="count" id="count"></span></p>
+          <p class="group-t">لغتنا لغة الجمال، عبّر بجميل العبارات بمناسبة اليوم العالمي للغة العربية <span class="count" id="count"></span></p>
           <label class="f" for="fText"><span class="hint">اكتب عبارتك بالعربية.</span>
             <textarea id="fText" maxlength="500" placeholder="اكتب عبارتك هنا…"></textarea>
           </label>
@@ -291,8 +297,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
             </div>
           </div>
 
-          <p class="group-t">تقييمك للاحتفال</p>
-          <div class="rate" id="rate" role="radiogroup" aria-label="التقييم من خمس نجوم"></div>
+          <div class="rate" id="rate" role="radiogroup" aria-label="التقييم من خمس نجوم" hidden></div>
 
           <div class="send">
             <span class="msg" id="formMsg" role="status"></span>
@@ -315,7 +320,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
 
   <footer class="site">
     <span>مدارس جواثا الأهلية · بالعربية نتفاهم</span>
-    <button type="button" class="ghost" id="lockBtn">دخول المعلمين</button>
+    <button type="button" class="ghost" id="lockBtn">دخول المشرف</button>
     <form class="login" id="lockForm" hidden>
       <label class="f" for="lUser">اسم المستخدم
         <input type="text" id="lUser" autocomplete="username" dir="ltr">
@@ -636,9 +641,9 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
     });
     $('lName').textContent=ROLES[r].name;
     $('compH').textContent=r==='student'?'رأي الطالب':r==='parent'?'رأي وليّ الأمر':'رأي المعلم';
-    $('compNote').textContent=SHOW_WALL?'اسمك ورأيك يظهران على الجدار':'رأيك يصل إلى معلمي المدرسة';
+    $('compNote').textContent=SHOW_WALL?'اسمك ورأيك يظهران على الجدار':'عبارتك تصل إلى مشرف المدرسة';
     $('contactHint').textContent=(r==='parent'?'يكفي أحدهما: البريد الإلكتروني أو رقم الجوال. ':'البريد الإلكتروني ورقم الجوال مطلوبان. ')+
-      'لا يظهران للزوار — يراهما معلمو المدرسة فقط.';
+      'لا يظهران للزوار — يراهما مشرف المدرسة فقط.';
     $('colorRow').hidden=!SHOW_WALL;
     composer.hidden=false;form.hidden=false;$('done').hidden=true;
     say('');paintText();
@@ -712,7 +717,6 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
       if(role==='staff'&&!phone)return fail(fPhone,'اكتب رقم الجوال.');
     }
     if(text.length<2)return fail(fText,'اكتب عبارتك أولًا.');
-    if(!rating)return fail($('rate').children[4],'اختر تقييمك للاحتفال بالنجوم.');
 
     var body={action:'post',id:newId(),role:role,name:name,text:text,font:font,color:color,rating:rating,
       stage:role==='student'?fStage.value:'',grade:role==='student'?fGrade.value:'',
@@ -727,7 +731,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
       }
       form.hidden=true;$('done').hidden=false;
       $('doneT').textContent='شكرًا لك يا '+name.split(' ')[0]+'!';
-      $('doneP').textContent=!SHOW_WALL?'وصل رأيك وتقييمك إلى معلمي المدرسة.':live?'نُشرت مشاركتك على الجدار.':'وصلت مشاركتك، وستظهر على الجدار بعد اعتمادها من المعلم.';
+      $('doneP').textContent=!SHOW_WALL?'وصلت عبارتك إلى مشرف المدرسة.':live?'نُشرت مشاركتك على الجدار.':'وصلت مشاركتك، وستظهر على الجدار بعد اعتمادها من المعلم.';
       fText.value='';file=null;fFile.value='';showFile();rating=0;paintRate();paintText();
       $('done').scrollIntoView({behavior:'smooth',block:'center'});
     },function(err){
@@ -812,7 +816,7 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
     return '<div class="drow r-'+role+(st==='pub'?'':' off')+(dFresh[r.id]?' fresh':'')+'">'+
       '<div class="top"><span class="nm">'+esc(r.name)+'</span><span class="pill">'+ROLES[role].t+'</span>'+
       (st==='pub'?'':'<span class="tag '+st+'">'+STATUS[st]+'</span>')+
-      '<span style="margin-inline-start:auto">'+stars(+r.rating||0)+' <b>'+ar(+r.rating||0)+'/٥</b></span></div>'+
+      (+r.rating?'<span style="margin-inline-start:auto">'+stars(+r.rating)+' <b>'+ar(+r.rating)+'/٥</b></span>':'')+'</div>'+
       '<div class="meta">'+bits.filter(Boolean).map(function(b){return '<span>'+b+'</span>';}).join('')+'</div>'+
       '<p class="txt" style="font-family:'+esc(fontOf(r.font))+'">'+esc(r.text)+'</p>'+
       '<div class="acts"><span>'+(f?(link?'<a class="link" href="'+esc(link)+'" target="_blank" rel="noopener">📎 '+esc(f.name||'المرفق')+'</a>':
@@ -842,15 +846,14 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
     rows.forEach(function(r){by[roleOk(r.role)]++;sum+=(+r.rating||0);if((r.status||'pub')!=='pub')off++;});
     var avg=rows.length?sum/rows.length:0, last=fresh&&fresh.length?fresh[fresh.length-1]:null;
     viewDash.innerHTML=
-      '<section class="card"><div class="card-h"><h2>لوحة المعلمين</h2><span class="sub" id="dNote">'+esc(dNote)+'</span></div><div class="card-b">'+
+      '<section class="card"><div class="card-h"><h2>لوحة المشرف</h2><span class="sub" id="dNote">'+esc(dNote)+'</span></div><div class="card-b">'+
       (last?'<div class="live" role="status">🎉 <span><b>'+(fresh.length>1?'وصلت '+ar(fresh.length)+' مشاركات جديدة':'وصلت مشاركة جديدة')+'</b> — '+
-        esc(last.name)+' ('+ROLES[roleOk(last.role)].t+') · '+ar(+last.rating||0)+' من ٥</span></div>':'')+
+        esc(last.name)+' ('+ROLES[roleOk(last.role)].t+')</span></div>':'')+
       '<dl class="tiles">'+
       '<div class="tile"><dt>كل المشاركات</dt><dd>'+ar(rows.length)+'</dd></div>'+
       '<div class="tile" style="--c:#c98f00"><dt>الطلاب</dt><dd>'+ar(by.student)+'</dd></div>'+
       '<div class="tile" style="--c:#2b9b4f"><dt>أولياء الأمور</dt><dd>'+ar(by.parent)+'</dd></div>'+
       '<div class="tile" style="--c:#17509b"><dt>المعلمون</dt><dd>'+ar(by.staff)+'</dd></div>'+
-      '<div class="tile" style="--c:#f4c01c"><dt>متوسط التقييم</dt><dd>'+ar(avg.toFixed(1))+' <span style="font-size:.9rem">/ ٥</span></dd></div>'+
       '<div class="tile" style="--c:#e3291f"><dt>مستبعدة</dt><dd>'+ar(off)+'</dd></div></dl>'+
       '<div class="tools">'+
       '<label class="f" for="dq">بحث<input type="search" id="dq" placeholder="اسم، كلمة، بريد، جوال…" value="'+esc(dQuery)+'"></label>'+
@@ -861,10 +864,17 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
       '</div><div class="tools" style="margin-top:10px;align-items:center">'+
       '<button type="button" class="ghost" id="dSync" style="border-color:var(--line)">تحديث الآن</button>'+
       '<button type="button" class="ghost" id="dCsv" style="border-color:var(--line)">تنزيل Excel</button>'+
+      '<button type="button" class="ghost" id="dPromoBtn" style="border-color:var(--line)" aria-expanded="'+promoOpen+'">صور البرومو</button>'+
       '<button type="button" class="ghost" id="dOut" style="border-color:var(--line)">خروج</button>'+
       '<span class="hint" id="dShown" style="margin-inline-start:auto"></span></div>'+
+      '<div class="promo" id="dPromo"'+(promoOpen?'':' hidden')+'></div>'+
       '<div id="dList"></div></div></section>';
     paintList();
+    if(promoOpen)paintPromo();
+    $('dPromoBtn').addEventListener('click',function(){
+      promoOpen=!promoOpen;this.setAttribute('aria-expanded',promoOpen);
+      $('dPromo').hidden=!promoOpen;if(promoOpen)paintPromo();
+    });
     $('dq').addEventListener('input',function(){dQuery=this.value;paintList();});
     $('dr').addEventListener('change',function(){dRole=this.value;paintList();});
     $('ds').addEventListener('change',function(){dStatus=this.value;paintList();});
@@ -881,6 +891,107 @@ footer.site{margin-top:44px;padding-bottom:34px;text-align:center;font-size:.85r
       b.disabled=false;b.textContent='تعذّر — حاول مرة أخرى';
     });
   });
+
+  /* ---------- صور البرومو: عبارات أولياء الأمور والمعلمين كصور للمشرف ---------- */
+  var promoOpen=false, promoCache={}, logoImg=null;
+  function promoRows(){
+    return rows.filter(function(r){return (r.role==='parent'||r.role==='staff')&&(r.status||'pub')!=='hid'&&String(r.text||'').trim();})
+      .sort(function(a,b){return String(b.at).localeCompare(String(a.at));});
+  }
+  function getLogo(){
+    if(logoImg)return logoImg;
+    logoImg=new Promise(function(ok){var i=new Image();i.onload=function(){ok(i);};i.onerror=function(){ok(null);};i.src='assets/jawatha.png';});
+    return logoImg;
+  }
+  function wrapLines(ctx,text,maxW){
+    var out=[];
+    String(text).split(/\r?\n/).forEach(function(par){
+      var words=par.split(/\s+/).filter(Boolean), line='';
+      words.forEach(function(w){
+        var t=line?line+' '+w:w;
+        if(line&&ctx.measureText(t).width>maxW){out.push(line);line=w;}else line=t;
+      });
+      if(line)out.push(line);
+    });
+    return out;
+  }
+  function rrect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function drawPromo(r,logo){
+    var W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;
+    var ctx=c.getContext('2d'), role=roleOk(r.role), rc=ROLE_COLOR[role], fam=fontOf(r.font);
+    ctx.direction='rtl';ctx.textAlign='center';ctx.textBaseline='middle';
+    var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#cfe6fd');g.addColorStop(1,'#7db8ee');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,.22)';ctx.font='700 760px "Aref Ruqaa"';ctx.fillText('ض',W/2,330);
+    var y=40;
+    if(logo){var lh=96,lw=logo.width*lh/logo.height;ctx.drawImage(logo,(W-lw)/2,y,lw,lh);y+=lh;}
+    ctx.fillStyle='#10243d';ctx.font='700 72px "Aref Ruqaa"';ctx.fillText('لغتنا لغة الجمال',W/2,y+62);
+    ctx.fillStyle='#17509b';ctx.font='700 32px "Reem Kufi"';ctx.fillText('بمناسبة اليوم العالمي للغة العربية',W/2,y+132);
+    /* البطاقة */
+    var cx=80,cy=y+180,cw=W-160,ch=880-cy;
+    ctx.save();ctx.shadowColor='rgba(16,36,61,.25)';ctx.shadowBlur=40;ctx.shadowOffsetY=14;
+    rrect(ctx,cx,cy,cw,ch,36);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
+    ctx.save();rrect(ctx,cx,cy,cw,ch,36);ctx.clip();ctx.fillStyle=rc;ctx.fillRect(cx,cy,cw,12);ctx.restore();
+    ctx.fillStyle=rc;ctx.globalAlpha=.18;ctx.font='700 200px "Amiri"';ctx.fillText('»',cx+cw-70,cy+90);ctx.globalAlpha=1;
+    /* العبارة: أكبر خط يتّسع في البطاقة */
+    var maxW=cw-120,maxH=ch-90,size=70,lines,lh2;
+    for(;size>=26;size-=2){
+      ctx.font=size+'px '+fam;lines=wrapLines(ctx,r.text,maxW);lh2=size*1.75;
+      if(lines.length*lh2<=maxH)break;
+    }
+    if(size<26)size=26;
+    if(lines.length*lh2>maxH){var keep=Math.max(1,Math.floor(maxH/lh2));lines=lines.slice(0,keep);lines[keep-1]+='…';}
+    ctx.fillStyle='#10243d';
+    var ty=cy+12+(ch-12)/2-(lines.length-1)*lh2/2;
+    lines.forEach(function(l,i){ctx.fillText(l,W/2,ty+i*lh2);});
+    /* الاسم والفئة */
+    var nm=String(r.name||''), rt=ROLES[role].t;
+    ctx.font='700 40px "Tajawal"';var nw=ctx.measureText(nm).width;
+    ctx.font='700 28px "Tajawal"';var pw=ctx.measureText(rt).width+44;
+    var total=nw+20+pw, right=W/2+total/2, ny=950;
+    ctx.textAlign='right';ctx.fillStyle='#10243d';ctx.font='700 40px "Tajawal"';ctx.fillText(nm,right,ny);
+    var px=right-nw-20-pw;rrect(ctx,px,ny-24,pw,48,24);ctx.fillStyle=rc;ctx.fill();
+    ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='700 28px "Tajawal"';ctx.fillText(rt,px+pw/2,ny+1);
+    ['#17509b','#f4c01c','#2b9b4f','#e3291f'].forEach(function(col,i){rrect(ctx,W/2-150+i*78,1028,66,10,5);ctx.fillStyle=col;ctx.fill();});
+    return c;
+  }
+  function promoImage(r){
+    var key=r.id+'|'+r.text+'|'+r.font+'|'+r.name+'|'+r.role;
+    if(promoCache[key])return promoCache[key];
+    var fam=fontOf(r.font);
+    promoCache[key]=Promise.all([getLogo(),document.fonts?Promise.all([
+      document.fonts.load('700 72px "Aref Ruqaa"'),document.fonts.load('700 32px "Reem Kufi"'),
+      document.fonts.load('700 40px "Tajawal"'),document.fonts.load('700 200px "Amiri"'),document.fonts.load('40px '+fam,r.text)
+    ]).catch(function(){}):null]).then(function(a){
+      try{return drawPromo(r,a[0]).toDataURL('image/png');}
+      catch(e){return drawPromo(r,null).toDataURL('image/png');} /* عند فتح الملف محليًا قد يمنع المتصفح تصدير الصورة مع الشعار */
+    });
+    return promoCache[key];
+  }
+  function promoName(r){return 'برومو-'+String(r.name||'مشاركة').replace(/[\\\/:*?"<>|]+/g,'-')+'.png';}
+  function paintPromo(){
+    var box=$('dPromo');if(!box)return;
+    var list=promoRows();
+    box.innerHTML='<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between">'+
+      '<h3>صور البرومو — عبارات أولياء الأمور والمعلمين ('+ar(list.length)+')</h3>'+
+      (list.length?'<button type="button" class="ghost" id="dPromoAll" style="border-color:var(--line)">تنزيل كل الصور</button>':'')+'</div>'+
+      '<p class="hint">صور مربعة ١٠٨٠×١٠٨٠ جاهزة للبرومو، تظهر هنا للمشرف فقط ولا تُنشر للزوار. المشاركات المستبعدة لا تظهر.</p>'+
+      (list.length?'<div class="promo-grid">'+list.map(function(r,i){
+        return '<figure><img id="pImg'+i+'" alt="'+esc(r.name)+'"><figcaption><span>'+esc(r.name)+'</span>'+
+          '<a class="link" id="pDl'+i+'" download="'+esc(promoName(r))+'">تنزيل</a></figcaption></figure>';}).join('')+'</div>':
+        '<div class="empty" style="background:#fff"><b>—</b>لا توجد عبارات لأولياء الأمور أو المعلمين بعد.</div>');
+    list.forEach(function(r,i){
+      promoImage(r).then(function(u){var im=$('pImg'+i),a=$('pDl'+i);if(im)im.src=u;if(a)a.href=u;});
+    });
+    var all=$('dPromoAll');
+    if(all)all.addEventListener('click',function(){
+      list.reduce(function(p,r){return p.then(function(){return promoImage(r);}).then(function(u){
+        var a=document.createElement('a');a.href=u;a.download=promoName(r);document.body.appendChild(a);a.click();document.body.removeChild(a);
+        return new Promise(function(ok){setTimeout(ok,350);});
+      });},Promise.resolve());
+    });
+  }
 
   function exportCsv(list){
     var head=['وقت الإرسال','الفئة','الاسم','المرحلة','الصف','البريد الإلكتروني','رقم الجوال','التقييم من 5','المشاركة','الخط','المرفق','الحالة'];

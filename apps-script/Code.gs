@@ -18,7 +18,7 @@
    لإضافة حساب: شغّل الدالة makeHash بعد تعديل الاسم وكلمة المرور داخلها، وانسخ الناتج من السجل.
    (يُقبل أيضًا كتابة كلمة المرور صريحة بدل البصمة، لكن لا ترفعها حينها إلى GitHub.) */
 var USERS = {
-  'jawatha': 'sha256:5e1153a5c895af1edc0e39376769e5ae288e04ff8ad55a33651beddc7101b2e4'
+  'jawatha': 'sha256:bc26b639a92f2ea7b20e8f0eb63f3e361af28278b1156cd9563b77d3146b868c'
 };
 
 /* false = الزوار يرون النِّسب فقط (الفئة والتقييم)، والأسماء والآراء والمرفقات للمعلمين فقط.
@@ -198,12 +198,12 @@ function addPost_(sh, d) {
   var name = txt_(d.name, 60), text = txt_(d.text, 500);
   var stage = txt_(d.stage, 30), grade = txt_(d.grade, 40);
   var email = txt_(d.email, 80), phone = txt_(d.phone, 16);
-  var rating = Math.round(Number(d.rating));
+  var rating = Math.round(Number(d.rating)) || 0;
   var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
   var phoneOk = /^\+?\d{9,15}$/.test(phone);
 
   if (!ROLE_AR[role] || name.length < 2 || text.length < 2) throw new Error('invalid');
-  if (!(rating >= 1 && rating <= 5)) throw new Error('invalid');
+  if (rating < 0 || rating > 5) rating = 0;
   if ((email && !emailOk) || (phone && !phoneOk)) throw new Error('invalid');
   if (role === 'student') {
     if (!stage || !grade) throw new Error('invalid');
